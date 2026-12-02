@@ -246,8 +246,8 @@ function removeUidFromQueue(state, uid, operations) {
 
 function cleanPlayerText(value, maxLength) {
     if (typeof value !== 'string') return null;
-    const text = value.trim();
-    if (text.length > maxLength || /[\u0000-\u001F\u007F]/u.test(text)) return null;
+    const text = value.replace(/\r\n?/gu, '\n').replace(/\t/gu, ' ').trim();
+    if (text.length > maxLength || /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/u.test(text)) return null;
     return text;
 }
 

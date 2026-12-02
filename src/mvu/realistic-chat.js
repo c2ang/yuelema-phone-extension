@@ -9,7 +9,7 @@ export const REALISTIC_FIRST_REPLY_MINUTES = Object.freeze({ min: 5, max: 30 });
 export const REALISTIC_BETWEEN_REPLY_MINUTES = Object.freeze({ min: 5, max: 20 });
 export const REALISTIC_PROACTIVE_MINUTES = Object.freeze({ min: 60, max: 360 });
 
-const CONTROL_CHARACTER_PATTERN = /[\u0000-\u001F\u007F]/u;
+const CONTROL_CHARACTER_PATTERN = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/u;
 const HTML_PATTERN = /<!--|<\s*\/?\s*[a-z][^>]*>/iu;
 const MESSAGE_UID_PATTERN = /^msg_chat_[A-Za-z0-9_-]{1,64}_[pns]_[1-9]\d{0,8}$/u;
 const BATCH_UID_PATTERN = /^batch_chat_[A-Za-z0-9_-]{1,64}_(?:reply|proactive)_[A-Za-z0-9_-]{1,96}$/u;

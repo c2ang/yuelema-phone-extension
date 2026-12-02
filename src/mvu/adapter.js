@@ -57,7 +57,14 @@ function appendPointerSegment(pointer, segment) {
     return next.length <= 240 ? next : '/[redacted]';
 }
 
-function firstJsonDifference(expected, actual, path = '/') {
+const HARMLESS_SCHEMA_DEFAULT_PATH = /\/(?:最近消息|待投递消息)\/\d+\/引用消息UID$/u;
+
+function isHarmlessSchemaDefault(path, value) {
+    return value === '' && HARMLESS_SCHEMA_DEFAULT_PATH.test(path);
+}
+
+function firstJsonDifference(expected, actual, path = '/', options = {}) {
+    const { ignoreHarmlessSchemaDefaults = false } = options;
     if (Object.is(expected, actual)) return null;
     const expectedType = jsonValueType(expected);
     const actualType = jsonValueType(actual);
@@ -67,7 +74,7 @@ function firstJsonDifference(expected, actual, path = '/') {
     if (expectedType === 'array') {
         const sharedLength = Math.min(expected.length, actual.length);
         for (let index = 0; index < sharedLength; index += 1) {
-            const difference = firstJsonDifference(expected[index], actual[index], appendPointerSegment(path, index));
+            const difference = firstJsonDifference(expected[index], actual[index], appendPointerSegment(path, index), options);
             if (difference) return difference;
         }
         if (expected.length !== actual.length) {
@@ -81,12 +88,16 @@ function firstJsonDifference(expected, actual, path = '/') {
             if (!Object.hasOwn(actual, key)) {
                 return { path: childPath, kind: 'missing_key', expectedType: jsonValueType(expected[key]), actualType: 'missing' };
             }
-            const difference = firstJsonDifference(expected[key], actual[key], childPath);
+            const difference = firstJsonDifference(expected[key], actual[key], childPath, options);
             if (difference) return difference;
         }
         for (const key of Object.keys(actual)) {
             if (!Object.hasOwn(expected, key)) {
-                return { path: appendPointerSegment(path, key), kind: 'unexpected_key', expectedType: 'missing', actualType: jsonValueType(actual[key]) };
+                const childPath = appendPointerSegment(path, key);
+                if (ignoreHarmlessSchemaDefaults && isHarmlessSchemaDefault(childPath, actual[key])) {
+                    continue;
+                }
+                return { path: childPath, kind: 'unexpected_key', expectedType: 'missing', actualType: jsonValueType(actual[key]) };
             }
         }
         return null;
@@ -261,10 +272,8 @@ function applyPatchToSnapshot(beforeState, patch) {
 function validateProviderPostconditions(beforeState, state, patch) {
     const applied = applyPatchToSnapshot(beforeState, patch);
     if (!applied.ok) return applied;
-    if (sameJsonValue(applied.expected, state)) return { ok: true };
-    const difference = firstJsonDifference(applied.expected, state) ?? {
-        path: patch[0]?.path ?? '/', kind: 'unknown_mismatch', expectedType: 'unknown', actualType: 'unknown',
-    };
+    const difference = firstJsonDifference(applied.expected, state, '/', { ignoreHarmlessSchemaDefaults: true });
+    if (difference === null) return { ok: true };
     return { ok: false, ...operationForDifference(patch, difference.path), ...difference };
 }
 

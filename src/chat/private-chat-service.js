@@ -117,7 +117,7 @@ function describeUnparsableResponse(raw) {
 }
 const CHAT_SESSION_UID_PATTERN = /^chat_[a-z0-9][a-z0-9_-]{0,63}$/i;
 const NPC_UID_PATTERN = /^npc_[a-z0-9][a-z0-9_-]{0,63}$/i;
-const CONTROL_CHARACTER_PATTERN = /[\u0000-\u001F\u007F]/u;
+const CONTROL_CHARACTER_PATTERN = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/u;
 const HTML_PATTERN = /<\s*\/?\s*[a-z][^>]*>/iu;
 const MAX_STORY_MEMORY_LENGTH = 1_600;
 
@@ -127,7 +127,7 @@ function ownRecord(value) {
 
 function cleanText(value, maxLength) {
     if (typeof value !== 'string') return '';
-    const text = value.trim();
+    const text = value.replace(/\r\n?/gu, '\n').replace(/\t/gu, ' ').trim();
     if (!text || text.length > maxLength || CONTROL_CHARACTER_PATTERN.test(text) || HTML_PATTERN.test(text)) return '';
     return text;
 }
