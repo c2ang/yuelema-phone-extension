@@ -1198,12 +1198,6 @@ export function buildPrivateChatNsfwDirectionPatch(state, { sessionUid, directio
     if (progress.冻结关系值) return fail('private_chat_nsfw_direction_locked');
     if (progress.NSFW方向确认可用 !== true) return fail('private_chat_nsfw_direction_unavailable');
     const selected = directionValues[direction];
-    if (selected === '爱情' && (!Number.isInteger(target.value.relationship.心动值) || target.value.relationship.心动值 < 50)) {
-        return fail('private_chat_nsfw_direction_unavailable');
-    }
-    if (selected === '共识亲密' && (!Number.isInteger(target.value.relationship.欲望值) || target.value.relationship.欲望值 < 50)) {
-        return fail('private_chat_nsfw_direction_unavailable');
-    }
     if (progress.NSFW路线锁定 === selected) return fail('private_chat_nsfw_direction_no_change');
     const activeMeetup = Object.values(ownRecord(state.面基记录) ?? {}).some((record) => ownRecord(record)
         && record.对象UID === target.value.npcUid && ['恋爱', '欲望'].includes(record.关系路线)

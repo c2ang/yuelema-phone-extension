@@ -480,14 +480,11 @@ export function deriveMeetupAccess({ contentMode, relationship, progress, nsfwCo
         if (!route || progress?.NSFW方向确认可用 !== true) {
             return Object.freeze({ unlocked: false, route: '', routes: Object.freeze([]), reason: 'nsfw_direction_unconfirmed' });
         }
-        const eligible = route === '恋爱'
-            ? integerScore(current.心动值) >= NSFW_DIRECTION_THRESHOLD
-            : integerScore(current.欲望值) >= NSFW_DIRECTION_THRESHOLD;
         return Object.freeze({
-            unlocked: eligible,
-            route: eligible ? route : '',
-            routes: Object.freeze(eligible ? [route] : []),
-            reason: eligible ? 'eligible' : 'threshold_not_met',
+            unlocked: true,
+            route,
+            routes: Object.freeze([route]),
+            reason: 'eligible',
         });
     }
     const routes = integerScore(current.友情值) >= SFW_MEETUP_ROUTE_THRESHOLD ? ['友情'] : [];

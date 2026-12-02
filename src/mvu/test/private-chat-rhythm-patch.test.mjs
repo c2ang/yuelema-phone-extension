@@ -217,7 +217,10 @@ test('C.3 direction confirmation is user-triggered, threshold-bound, and blocked
         value: [{ op: 'replace', path: '/关系叙事/npc_one/进程/NSFW路线锁定', value: '爱情' }],
     });
     assert.equal(validateControlledPatchAgainstState(current, love.value).ok, true);
-    assert.equal(buildPrivateChatNsfwDirectionPatch(current, { sessionUid: 'chat_1', direction: 'consensual_intimacy' }).code, 'private_chat_nsfw_direction_unavailable');
+    assert.deepEqual(buildPrivateChatNsfwDirectionPatch(current, { sessionUid: 'chat_1', direction: 'consensual_intimacy' }), {
+        ok: true,
+        value: [{ op: 'replace', path: '/关系叙事/npc_one/进程/NSFW路线锁定', value: '共识亲密' }],
+    });
     assert.equal(buildPrivateChatNsfwDirectionPatch(current, { sessionUid: 'chat_1', direction: 'defer' }).ok, true);
 
     current.面基记录.meetup_1 = { 对象UID: 'npc_one', 关系路线: '恋爱', 状态: '正文进行中' };
