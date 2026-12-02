@@ -395,7 +395,7 @@ export function settleBodyRelationshipCandidate({
     const isSfwFriendRoute = candidate.关系路线 === 'SFW友情';
     const delayedDualRoute = safeProgress.SFW主动揭示已触发 === true && safeProgress.SFW心动已解锁 === true;
     const routeAllowed = routeContract?.directionLock
-        ? mode === 'NSFW' && safeProgress.NSFW方向确认可用 === true && safeProgress.NSFW路线锁定 === routeContract.directionLock
+        ? mode === 'NSFW' && safeProgress.NSFW路线锁定 === routeContract.directionLock
         : mode === 'SFW' && (
             isSfwHeartRoute
                 ? safeProgress.SFW心动已解锁 === true
@@ -477,7 +477,7 @@ export function deriveMeetupAccess({ contentMode, relationship, progress, nsfwCo
         if (!isActiveNsfwConsent(nsfwConsent)) return Object.freeze({ unlocked: false, route: '', routes: Object.freeze([]), reason: 'nsfw_consent_required' });
         const locked = progress?.NSFW路线锁定;
         const route = locked === '爱情' ? '恋爱' : locked === '共识亲密' ? '欲望' : '';
-        if (!route || progress?.NSFW方向确认可用 !== true) {
+        if (!route) {
             return Object.freeze({ unlocked: false, route: '', routes: Object.freeze([]), reason: 'nsfw_direction_unconfirmed' });
         }
         return Object.freeze({

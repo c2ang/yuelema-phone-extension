@@ -1196,7 +1196,8 @@ export function buildPrivateChatNsfwDirectionPatch(state, { sessionUid, directio
     if (!isActiveNsfwConsent(target.value.consent)) return fail('private_chat_nsfw_consent_required');
     const progress = target.value.narrative.进程;
     if (progress.冻结关系值) return fail('private_chat_nsfw_direction_locked');
-    if (progress.NSFW方向确认可用 !== true) return fail('private_chat_nsfw_direction_unavailable');
+    const isNsfwMode = state.软件?.内容模式 === 'NSFW';
+    if (!isNsfwMode && progress.NSFW方向确认可用 !== true) return fail('private_chat_nsfw_direction_unavailable');
     const selected = directionValues[direction];
     if (progress.NSFW路线锁定 === selected) return fail('private_chat_nsfw_direction_no_change');
     const activeMeetup = Object.values(ownRecord(state.面基记录) ?? {}).some((record) => ownRecord(record)

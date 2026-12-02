@@ -281,12 +281,9 @@ export function projectPrivateChatView(state) {
         const consentActive = consent.ok && isActiveNsfwConsent(consent.value);
         const relationship = ownRecord(state.角色池[npcUid]?.与玩家关系) ? state.角色池[npcUid].与玩家关系 : {};
         const routeEstablished = ['心动值', '欲望值'].includes(progress?.冻结关系值);
-        const directionOptions = progress?.NSFW方向确认可用 === true && !routeEstablished
-            ? [
-                Number.isInteger(relationship.心动值) && relationship.心动值 >= 50 ? 'love' : '',
-                Number.isInteger(relationship.欲望值) && relationship.欲望值 >= 50 ? 'consensual_intimacy' : '',
-                'defer',
-            ].filter(Boolean)
+        const isNsfwMode = state.软件?.内容模式 === 'NSFW';
+        const directionOptions = (isNsfwMode || progress?.NSFW方向确认可用 === true) && !routeEstablished && !safety.onlySfw
+            ? ['love', 'consensual_intimacy', 'defer']
             : [];
         const meetupAccess = deriveMeetupAccess({
             contentMode: state.软件?.内容模式,
